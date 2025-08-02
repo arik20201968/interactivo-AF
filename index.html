@@ -162,6 +162,12 @@
             box-shadow: 0 0.25rem 0.625rem rgba(52, 152, 219, 0.3);
         }
 
+        .option.focused-option {
+            outline: 0.125rem solid var(--primary-color); /* 2px outline */
+            outline-offset: 0.125rem; /* 2px offset */
+            box-shadow: 0 0 0.5rem rgba(52, 152, 219, 0.5); /* Soft glow */
+        }
+
         .option.correct {
             border-color: var(--correct-color);
             background-color: #d4edda;
@@ -690,14 +696,7 @@
             showQuestion();
 
 
-            if (!restartButton.dataset.listenerAdded) {
-                restartButton.addEventListener('click', startQuiz); // Reset by calling startQuiz
-                restartButton.dataset.listenerAdded = 'true';
-            }
-            if (!reviewButton.dataset.listenerAdded) {
-                reviewButton.addEventListener('click', showReview);
-                reviewButton.dataset.listenerAdded = 'true';
-            }
+            
         }
 
 
@@ -714,16 +713,17 @@
             questionTextElement.setAttribute('aria-grabbed', 'false');
 
             optionsContainer.innerHTML = '';
-            const fixedOptionsOrder = [
-                { text: "e-Discriminativo-ex", category: "Ed-externo" },
-                { text: "e-Reforzador-ex", category: "Er-externo" },
-                { text: "e-Discriminativo-in", category: "Ed-interno" },
-                { text: "e-Reforzador-in", category: "Er-interno" },
-                { text: "resp-Fisiológica", category: "R-fisiologico" },
-                { text: "resp-Emocional", category: "R-emocional" },
-                { text: "resp-Cognitiva", category: "R-cognitivo" },
-                { text: "resp-Conductual", category: "R-conductual" }
-            ];
+
+            // Dynamically generate fixedOptionsOrder from all unique categories in quizData
+            const allCategories = new Set();
+            quizData.forEach(q => {
+                q.options.forEach(opt => allCategories.add(opt.category));
+            });
+            const fixedOptionsOrder = Array.from(allCategories).map(category => {
+                // Find a corresponding text for the category from quizData (can be any option with that category)
+                const sampleOption = quizData[0].options.find(opt => opt.category === category);
+                return { text: sampleOption ? sampleOption.text : category, category: category };
+            }).sort((a, b) => a.text.localeCompare(b.text)); // Sort alphabetically for consistent display
 
             fixedOptionsOrder.forEach(option => {
                 const optionElement = document.createElement('div');
@@ -748,6 +748,8 @@
                 optionElement.addEventListener('dragleave', handleDragLeave);
                 optionElement.addEventListener('drop', handleDrop);
                 optionElement.addEventListener('keydown', handleKeyboardDrop);
+                optionElement.addEventListener('focus', (e) => e.target.classList.add('focused-option'));
+                optionElement.addEventListener('blur', (e) => e.target.classList.remove('focused-option'));
 
                 optionsContainer.appendChild(optionElement);
             });
@@ -873,19 +875,33 @@
                 }, 1500);
             } else {
                 droppedOnElement.classList.add('wrong');
+                questionTextElement.draggable = false; // Disable dragging after a wrong attempt
+                questionTextElement.style.opacity = '0.6';
+                questionTextElement.style.cursor = 'default';
+
                 // Add/update in wrongQuestions
                 const existingWrongQuestion = wrongQuestions.find(item => item.question === currentQuestionData.question);
-                const selectedOptionText = currentQuestionData.options.find(opt => opt.category === droppedCategory).text;
+                const selectedOptionCategory = droppedCategory; // Store the category, not just the text
                 if (!existingWrongQuestion) {
                     wrongQuestions.push({
                         question: currentQuestionData.question,
-                        selectedAnswer: selectedOptionText,
-                        correctAnswer: correctOptionData.text,
+                        selectedAnswer: selectedOptionCategory,
+                        correctAnswer: correctOptionData.category,
                         explanation: currentQuestionData.explanation || 'No hay explicación disponible.'
                     });
                 } else {
-                    existingWrongQuestion.selectedAnswer = selectedOptionText; // Update if they choose another wrong answer
+                    existingWrongQuestion.selectedAnswer = selectedOptionCategory; // Update if they choose another wrong answer
                 }
+
+                // Automatically move to the next question after a short delay for wrong answers
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < quizQuestions.length) {
+                        showQuestion();
+                    } else {
+                        showResults();
+                    }
+                }, 1500); // Same delay as correct answers for consistency
             }
         }
         // Add dragstart and dragend to the question text element itself
@@ -923,7 +939,11 @@
             });
         }
 
-        window.addEventListener('DOMContentLoaded', startQuiz);
+        window.addEventListener('DOMContentLoaded', () => {
+            startQuiz();
+            restartButton.addEventListener('click', startQuiz);
+            reviewButton.addEventListener('click', showReview);
+        });
     </script>
 </body>
 
