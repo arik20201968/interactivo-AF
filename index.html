@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactivo de Análisis Funcional</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --correct-color: #2ecc71;
+            --wrong-color: #e74c3c;
+            --background-color: #ecf0f1;
+            --card-color: #ffffff;
+            --text-color: #2c3e50;
+            --light-gray: #f8f9fa;
+            --medium-gray: #ddd;
+            --dark-gray: #555;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* Alinea al inicio por si el contenido es largo */
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 20px auto;
+            background-color: var(--card-color);
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            background-color: var(--medium-gray);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .question-area {
+            /* Contenedor para el elemento arrastrable */
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--light-gray);
+            border: 2px dashed var(--medium-gray);
+            /* Indica que algo puede ir aquí o salir de aquí */
+        }
+
+        .question-text-draggable {
+            /* Estilo para el texto de la pregunta arrastrable */
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid var(--medium-gray);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: opacity 0.3s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .question-text-draggable[draggable="true"] {
+            cursor: grab;
+        }
+
+        .question-text-draggable[draggable="true"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .question-text-draggable.dragging {
+            /* Estilo cuando se está arrastrando */
+            opacity: 0.6;
+            cursor: grabbing;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .drop-zones-title {
+            text-align: center;
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .options {
+            /* Zonas de destino */
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            /* Cada zona de destino */
+            padding: 12px 15px;
+            background-color: #fff;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            transition: all 0.2s ease-out;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .option:hover {
+            /* Hover general en una opción */
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.1);
+        }
+
+        .option.drag-over {
+            /* Cuando se arrastra algo sobre la opción */
+            border-color: var(--primary-color);
+            background-color: #e3f2fd;
+            /* Azul claro */
+            transform: scale(1.03);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .option.correct {
+            border-color: var(--correct-color);
+            background-color: #d4edda;
+            color: #155724;
+            animation: pulseCorrect 0.6s ease-out;
+        }
+
+        .option.wrong {
+            border-color: var(--wrong-color);
+            background-color: #f8d7da;
+            color: #721c24;
+            animation: shakeWrong 0.5s ease-out;
+        }
+
+        @keyframes pulseCorrect {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shakeWrong {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-6px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .option-text {
+            flex-grow: 1;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        #results {
+            text-align: center;
+            display: none;
+        }
+
+        .result-info {
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .result-details {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .review-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--light-gray);
+        }
+
+        .review-item.correct {
+            border-left: 5px solid var(--correct-color);
+        }
+
+        .review-item.wrong {
+            border-left: 5px solid var(--wrong-color);
+        }
+
+        .explanation {
+            margin-top: 10px;
+            font-style: italic;
+            color: var(--dark-gray);
+        }
+
+        .category-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .button-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Interactivo de Análisis Funcional</h1>
+            <p>Arrastra la pregunta a su categoría correcta.</p>
+        </header>
+
+        <div id="quiz">
+            <div class="stats">
+                <div>Pregunta: <span id="current-question">1</span>/<span id="total-questions">0</span></div>
+                <div>Puntuación: <span id="score">0</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+
+            <div class="question-area">
+                <div id="question-text" class="question-text-draggable"></div>
+            </div>
+
+            <div class="drop-zones-title">Arrastra la pregunta sobre una de estas categorías:</div>
+            <div class="options" id="options"></div>
+
+
+        </div>
+
+        <div id="results">
+            <h2>Resultados del Quiz</h2>
+            <div class="result-info">
+                Has completado el quiz de Análisis Funcional
+            </div>
+            <div class="score">
+                <span id="final-score">0</span>/<span id="final-total">0</span>
+            </div>
+            <div class="button-container">
+                <button id="restart-btn">Volver a Jugar</button>
+                <button id="review-btn">Revisar Errores</button>
+            </div>
+            <div class="result-details" id="review-container" style="display: none;">
+                <h3>Revisión de Errores</h3>
+                <div id="review-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "¿En qué situaciones ocurre la conducta?",
+                options: [
+                    { text: "ED externo", correct: true, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Los estímulos discriminativos externos son las situaciones o señales en el entorno que preceden a la conducta."
+            },
+            {
+                question: "¿Cuándo ocurre la misma?",
+                options: [
+                    { text: "ED externo", correct: true, category: "Ed-externo" }, // Asumiendo que se refiere a tiempo/situación
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "La pregunta '¿Cuándo ocurre la misma?' se refiere al tiempo o momento en que aparece la conducta, lo cual está relacionado con los estímulos discriminativos (externos o internos) que la señalan. En este contexto, a menudo se relaciona con Ed Externo."
+            },
+            {
+                question: "¿Dónde ocurre la misma?",
+                options: [
+                    { text: "ED externo", correct: true, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "La pregunta '¿Dónde ocurre la misma?' se refiere al lugar o contexto físico donde se presenta la conducta, lo cual forma parte de los estímulos discriminativos externos."
+            },
+            {
+                question: "¿Qué te decías antes de que ocurra la conducta?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: true, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Los pensamientos o diálogos internos que ocurren antes de la conducta son considerados estímulos discriminativos internos."
+            },
+            {
+                question: "¿Anticipaste  lo que podría suceder?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: true, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "La anticipación de un evento implica pensamientos o procesos cognitivos internos que actúan como estímulos discriminativos internos."
+            },
+            {
+                question: "¿Qué te decías? (en el momento)", // Ajustado para diferenciar de 'antes'
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" }, // Si es "en el momento" es R.Cognitivo
+                    { text: "Respuesta cognitiva", correct: true, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "El diálogo interno o los pensamientos que ocurren *durante* la situación se consideran parte de la respuesta cognitiva."
+            },
+            {
+                question: "¿Qué sensaciones corporales tuviste?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: true, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las sensaciones corporales (como taquicardia, sudoración, tensión muscular) son respuestas fisiológicas."
+            },
+            {
+                question: "¿Qué sentías en tu cuerpo?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: true, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las sensaciones físicas o corporales son manifestaciones de la respuesta fisiológica."
+            },
+            {
+                question: "¿Qué emoción tuviste en ese momento?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: true, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las emociones experimentadas en un momento dado son respuestas emocionales."
+            },
+            {
+                question: "¿En qué nivel de intensidad (emoción)?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: true, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "La intensidad de una emoción es una característica de la respuesta emocional."
+            },
+            {
+                question: "¿Qué pensabas en ese momento?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: true, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Los pensamientos, interpretaciones o cogniciones que ocurren durante o después de la conducta son respuestas cognitivas."
+            },
+            {
+                question: "¿Qué pasaba por tu mente?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: true, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "El contenido mental o los pensamientos son respuestas cognitivas."
+            },
+            {
+                question: "¿Qué hiciste en ese momento?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: true, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las acciones o comportamientos observables son respuestas conductuales."
+            },
+            {
+                question: "¿Saliste del lugar o lo evitaste?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: true, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Evitar o escapar de una situación son respuestas conductuales."
+            },
+            {
+                question: "¿Consumía alguna sustancia?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: true, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "El consumo de sustancias es una respuesta conductual."
+            },
+            {
+                question: "¿Qué te dijeron los demás?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: true, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: false, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las reacciones o comentarios de otras personas después de la conducta son estímulos reforzadores externos."
+            },
+            {
+                question: "¿Qué ocurrió después?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: true, category: "Er-externo" }, // Generalmente, consecuencias externas
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: false, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" } // Podría ser interno si es "¿cómo te sentiste después?"
+                ],
+                explanation: "Las consecuencias externas o los eventos que siguen a la conducta son estímulos reforzadores externos. Si se refiere a consecuencias internas, sería Er Interno."
+            },
+            {
+                question: "¿Algo importante te dijeron o hicieron los demás?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: true, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: false, category: "R-conductual" },
+                    { text: "Er interno", correct: false, category: "Er-interno" }
+                ],
+                explanation: "Las interacciones sociales que actúan como consecuencias de la conducta son estímulos reforzadores externos."
+            },
+            {
+                question: "¿Cómo te sentiste después?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" },
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" }, // Si es la emoción sentida *después* como consecuencia
+                    { text: "Respuesta conductual", correct: false, category: "R-conductual" },
+                    { text: "Er interno", correct: true, category: "Er-interno" } // Esta es la más adecuada para "sentimientos post-conducta" como reforzadores
+                ],
+                explanation: "Las sensaciones o estados internos (como alivio, satisfacción, culpa) que ocurren después de la conducta y la refuerzan o castigan son estímulos reforzadores internos."
+            },
+            {
+                question: "¿Qué pensaste después?",
+                options: [
+                    { text: "ED externo", correct: false, category: "Ed-externo" },
+                    { text: "Er externo", correct: false, category: "Er-externo" },
+                    { text: "Respuesta fisiológica", correct: false, category: "R-fisiologico" },
+                    { text: "ED interno", correct: false, category: "Ed-interno" },
+                    { text: "Respuesta cognitiva", correct: false, category: "R-cognitivo" }, // Si es solo el pensamiento
+                    { text: "Respuesta emocional", correct: false, category: "R-emocional" },
+                    { text: "Respuesta conductual", correct: false, category: "R-conductual" },
+                    { text: "Er interno", correct: true, category: "Er-interno" } // Si el pensamiento actúa como reforzador/castigo
+                ],
+                explanation: "Los pensamientos o interpretaciones que actúan como consecuencias internas de la conducta, reforzándola o castigándola, son estímulos reforzadores internos."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let quizQuestions = [];
+        let wrongQuestions = [];
+        let currentQuestionData = null;
+
+        const quizContainer = document.getElementById('quiz');
+        const resultsContainer = document.getElementById('results');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+
+        const currentQuestionDisplay = document.getElementById('current-question');
+        const totalQuestionsDisplay = document.getElementById('total-questions');
+        const scoreDisplay = document.getElementById('score');
+        const progressBar = document.getElementById('progress');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const finalTotalDisplay = document.getElementById('final-total');
+        const restartButton = document.getElementById('restart-btn');
+        const reviewButton = document.getElementById('review-btn');
+        const reviewContainer = document.getElementById('review-container');
+        const reviewList = document.getElementById('review-list');
+
+        const categoryColors = {
+            'Ed-externo': '#3498db', 'Er-externo': '#e74c3c', 'R-fisiologico': '#2ecc71',
+            'Ed-interno': '#9b59b6', 'R-cognitivo': '#f39c12', 'R-emocional': '#1abc9c',
+            'R-conductual': '#34495e', 'Er-interno': '#e67e22'
+        };
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            wrongQuestions = [];
+            quizData.forEach(q => q.answeredCorrectly = false);
+            quizQuestions = [...quizData].sort(() => Math.random() - 0.5);
+            totalQuestionsDisplay.textContent = quizQuestions.length;
+            scoreDisplay.textContent = score;
+            quizContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            reviewContainer.style.display = 'none';
+            reviewList.innerHTML = '';
+            showQuestion();
+
+
+            if (!restartButton.dataset.listenerAdded) {
+                restartButton.addEventListener('click', startQuiz); // Reset by calling startQuiz
+                restartButton.dataset.listenerAdded = 'true';
+            }
+            if (!reviewButton.dataset.listenerAdded) {
+                reviewButton.addEventListener('click', showReview);
+                reviewButton.dataset.listenerAdded = 'true';
+            }
+        }
+
+
+
+        function showQuestion() {
+            progressBar.style.width = `${(currentQuestion / quizQuestions.length) * 100}%`;
+            currentQuestionData = quizQuestions[currentQuestion];
+
+            questionTextElement.textContent = currentQuestionData.question;
+            questionTextElement.draggable = true;
+            questionTextElement.style.opacity = '1';
+            questionTextElement.style.cursor = 'grab';
+
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = [...currentQuestionData.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.dataset.category = option.category; // Use category for identification
+
+                const categoryIcon = document.createElement('span');
+                categoryIcon.classList.add('category-icon');
+                categoryIcon.style.backgroundColor = categoryColors[option.category] || '#cccccc';
+
+                const optionTextNode = document.createElement('span');
+                optionTextNode.classList.add('option-text');
+                optionTextNode.textContent = option.text;
+
+                optionElement.appendChild(categoryIcon);
+                optionElement.appendChild(optionTextNode);
+
+                optionElement.addEventListener('dragover', handleDragOver);
+                optionElement.addEventListener('dragenter', handleDragEnter);
+                optionElement.addEventListener('dragleave', handleDragLeave);
+                optionElement.addEventListener('drop', handleDrop);
+
+                optionsContainer.appendChild(optionElement);
+            });
+            currentQuestionDisplay.textContent = currentQuestion + 1;
+        }
+
+        // --- Drag and Drop Handlers ---
+        function handleDragStart(event) {
+            if (event.target === questionTextElement) {
+                event.dataTransfer.setData('text/plain', 'question'); // Indicate what's being dragged
+                questionTextElement.classList.add('dragging');
+                // Clear previous feedback on options when a new drag starts
+                const optionElements = optionsContainer.querySelectorAll('.option');
+                optionElements.forEach(opt => opt.classList.remove('correct', 'wrong'));
+            }
+        }
+
+        function handleDragEnd(event) {
+            if (event.target === questionTextElement) {
+                questionTextElement.classList.remove('dragging');
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault(); // Necessary to allow dropping
+        }
+
+        function handleDragEnter(event) {
+            event.preventDefault();
+            const targetOption = event.target.closest('.option');
+            if (targetOption) {
+                targetOption.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(event) {
+            const targetOption = event.target.closest('.option');
+            if (targetOption) {
+                targetOption.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            const droppedOnElement = event.target.closest('.option');
+            if (!droppedOnElement || !questionTextElement.draggable) return; // Do nothing if not on an option or q is answered
+
+            droppedOnElement.classList.remove('drag-over');
+
+            // Clear previous selections/feedback
+            const allOptions = optionsContainer.querySelectorAll('.option');
+            allOptions.forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+            const droppedCategory = droppedOnElement.dataset.category;
+            const correctOptionData = currentQuestionData.options.find(opt => opt.correct);
+            const isCorrect = correctOptionData.category === droppedCategory;
+
+            if (isCorrect) {
+                droppedOnElement.classList.add('correct');
+                questionTextElement.draggable = false; // Question answered
+                questionTextElement.style.opacity = '0.6';
+                questionTextElement.style.cursor = 'default';
+
+                if (!currentQuestionData.answeredCorrectly) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    currentQuestionData.answeredCorrectly = true;
+                }
+                // Remove from wrongQuestions if it was there
+                const wrongQuestionIndex = wrongQuestions.findIndex(item => item.question === currentQuestionData.question);
+                if (wrongQuestionIndex !== -1) {
+                    wrongQuestions.splice(wrongQuestionIndex, 1);
+                }
+
+                // Automáticamente pasar a la siguiente pregunta después de 1.5 segundos
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < quizQuestions.length) {
+                        showQuestion();
+                    } else {
+                        showResults();
+                    }
+                }, 1500);
+            } else {
+                droppedOnElement.classList.add('wrong');
+                // Add/update in wrongQuestions
+                const existingWrongQuestion = wrongQuestions.find(item => item.question === currentQuestionData.question);
+                const selectedOptionText = currentQuestionData.options.find(opt => opt.category === droppedCategory).text;
+                if (!existingWrongQuestion) {
+                    wrongQuestions.push({
+                        question: currentQuestionData.question,
+                        selectedAnswer: selectedOptionText,
+                        correctAnswer: correctOptionData.text,
+                        explanation: currentQuestionData.explanation || 'No hay explicación disponible.'
+                    });
+                } else {
+                    existingWrongQuestion.selectedAnswer = selectedOptionText; // Update if they choose another wrong answer
+                }
+            }
+        }
+        // Add dragstart and dragend to the question text element itself
+        questionTextElement.addEventListener('dragstart', handleDragStart);
+        questionTextElement.addEventListener('dragend', handleDragEnd);
+
+
+        function showResults() {
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            finalScoreDisplay.textContent = score;
+            finalTotalDisplay.textContent = quizQuestions.length;
+            progressBar.style.width = '100%';
+            reviewButton.disabled = wrongQuestions.length === 0;
+        }
+
+        function showReview() {
+            reviewContainer.style.display = 'block';
+            reviewList.innerHTML = '';
+            if (wrongQuestions.length === 0) {
+                reviewList.innerHTML = '<p>¡No hay errores para revisar! ¡Excelente trabajo!</p>';
+                return;
+            }
+            wrongQuestions.forEach((item, index) => {
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add('review-item', 'wrong');
+                reviewItem.innerHTML = `
+                    <h4>${index + 1}. ${item.question}</h4>
+                    <p><strong>Tu respuesta:</strong> <span style="color: var(--wrong-color);">${item.selectedAnswer}</span></p>
+                    <p><strong>Respuesta correcta:</strong> <span style="color: var(--correct-color);">${item.correctAnswer}</span></p>
+                    <p class="explanation">${item.explanation}</p>
+                `;
+                reviewList.appendChild(reviewItem);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+</body>
+
+</html>
