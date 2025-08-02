@@ -24,48 +24,50 @@
             background-color: var(--background-color);
             color: var(--text-color);
             margin: 0;
-            padding: 20px;
+            padding: 1.25rem;
             line-height: 1.6;
             display: flex;
             justify-content: center;
             align-items: flex-start;
             /* Alinea al inicio por si el contenido es largo */
             min-height: 100vh;
+            font-size: 16px; /* Base font size for rem calculations */
         }
 
         .container {
-            max-width: 800px;
+            max-width: 50rem; /* 800px / 16px = 50rem */
             width: 100%;
-            margin: 20px auto;
+            margin: 1.25rem auto; /* 20px / 16px = 1.25rem */
             background-color: var(--card-color);
-            border-radius: 10px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            padding: 25px;
+            border-radius: 0.625rem; /* 10px / 16px = 0.625rem */
+            box-shadow: 0 0.375rem 1.25rem rgba(0, 0, 0, 0.1); /* 6px / 16px = 0.375rem, 20px / 16px = 1.25rem */
+            padding: 1.5625rem; /* 25px / 16px = 1.5625rem */
         }
 
         header {
             text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 1.875rem; /* 30px / 16px = 1.875rem */
+            padding-bottom: 0.9375rem; /* 15px / 16px = 0.9375rem */
+            border-bottom: 0.125rem solid var(--primary-color); /* 2px / 16px = 0.125rem */
         }
 
         h1 {
             color: var(--primary-color);
-            margin-bottom: 10px;
+            margin-bottom: 0.625rem; /* 10px / 16px = 0.625rem */
+            font-size: 2rem; /* Example: 32px / 16px = 2rem */
         }
 
         .progress-container {
-            margin: 20px 0;
+            margin: 1.25rem 0;
             background-color: var(--medium-gray);
-            border-radius: 10px;
-            height: 12px;
+            border-radius: 0.625rem;
+            height: 0.75rem;
             overflow: hidden;
         }
 
         .progress-bar {
             height: 100%;
-            border-radius: 10px;
+            border-radius: 0.625rem;
             background-color: var(--primary-color);
             width: 0%;
             transition: width 0.4s ease-in-out;
@@ -74,17 +76,17 @@
         .stats {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: 1.25rem;
             font-weight: bold;
         }
 
         .question-area {
             /* Contenedor para el elemento arrastrable */
-            margin-bottom: 25px;
-            padding: 15px;
-            border-radius: 8px;
+            margin-bottom: 1.5625rem;
+            padding: 0.9375rem;
+            border-radius: 0.5rem;
             background-color: var(--light-gray);
-            border: 2px dashed var(--medium-gray);
+            border: 0.125rem dashed var(--medium-gray);
             /* Indica que algo puede ir aquí o salir de aquí */
         }
 
@@ -92,11 +94,11 @@
             /* Estilo para el texto de la pregunta arrastrable */
             font-size: 1.25rem;
             font-weight: 600;
-            padding: 15px;
+            padding: 0.9375rem;
             background-color: #fff;
-            border: 1px solid var(--medium-gray);
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            border: 0.0625rem solid var(--medium-gray);
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.08);
             text-align: center;
             transition: opacity 0.3s, transform 0.2s, box-shadow 0.2s;
         }
@@ -106,49 +108,49 @@
         }
 
         .question-text-draggable[draggable="true"]:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+            transform: translateY(-0.125rem);
+            box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.12);
         }
 
         .question-text-draggable.dragging {
             /* Estilo cuando se está arrastrando */
             opacity: 0.6;
             cursor: grabbing;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 0.3125rem 0.9375rem rgba(0, 0, 0, 0.2);
         }
 
         .drop-zones-title {
             text-align: center;
             font-weight: 500;
             color: var(--dark-gray);
-            margin-bottom: 15px;
+            margin-bottom: 0.9375rem;
             font-size: 1rem;
         }
 
         .options {
             /* Zonas de destino */
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr));
+            gap: 0.9375rem;
         }
 
         .option {
             /* Cada zona de destino */
-            padding: 12px 15px;
+            padding: 0.75rem 0.9375rem;
             background-color: #fff;
-            border: 2px solid var(--medium-gray);
-            border-radius: 8px;
+            border: 0.125rem solid var(--medium-gray);
+            border-radius: 0.5rem;
             transition: all 0.2s ease-out;
             display: flex;
             align-items: center;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.05);
         }
 
         .option:hover {
             /* Hover general en una opción */
             border-color: var(--primary-color);
-            transform: translateY(-2px);
-            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.1);
+            transform: translateY(-0.125rem);
+            box-shadow: 0 0.1875rem 0.4375rem rgba(0, 0, 0, 0.1);
         }
 
         .option.drag-over {
@@ -157,7 +159,7 @@
             background-color: #e3f2fd;
             /* Azul claro */
             transform: scale(1.03);
-            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            box-shadow: 0 0.25rem 0.625rem rgba(52, 152, 219, 0.3);
         }
 
         .option.correct {
@@ -197,12 +199,12 @@
 
             20%,
             60% {
-                transform: translateX(-6px);
+                transform: translateX(-0.375rem);
             }
 
             40%,
             80% {
-                transform: translateX(6px);
+                transform: translateX(0.375rem);
             }
         }
 
@@ -213,15 +215,15 @@
         .button-container {
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 1.875rem;
         }
 
         button {
-            padding: 12px 24px;
+            padding: 0.75rem 1.5rem;
             background-color: var(--primary-color);
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 0.3125rem;
             cursor: pointer;
             font-size: 1rem;
             transition: background-color 0.2s, transform 0.1s;
@@ -229,7 +231,7 @@
 
         button:hover:not(:disabled) {
             background-color: var(--secondary-color);
-            transform: translateY(-1px);
+            transform: translateY(-0.0625rem);
         }
 
         button:active:not(:disabled) {
@@ -247,7 +249,7 @@
         }
 
         .result-info {
-            margin: 20px 0;
+            margin: 1.25rem 0;
             font-size: 1.2rem;
         }
 
@@ -255,40 +257,40 @@
             font-size: 2rem;
             font-weight: bold;
             color: var(--primary-color);
-            margin: 20px 0;
+            margin: 1.25rem 0;
         }
 
         .result-details {
-            margin-top: 30px;
+            margin-top: 1.875rem;
             text-align: left;
         }
 
         .review-item {
-            margin-bottom: 15px;
-            padding: 15px;
-            border-radius: 8px;
+            margin-bottom: 0.9375rem;
+            padding: 0.9375rem;
+            border-radius: 0.5rem;
             background-color: var(--light-gray);
         }
 
         .review-item.correct {
-            border-left: 5px solid var(--correct-color);
+            border-left: 0.3125rem solid var(--correct-color);
         }
 
         .review-item.wrong {
-            border-left: 5px solid var(--wrong-color);
+            border-left: 0.3125rem solid var(--wrong-color);
         }
 
         .explanation {
-            margin-top: 10px;
+            margin-top: 0.625rem;
             font-style: italic;
             color: var(--dark-gray);
         }
 
         .category-icon {
             display: inline-block;
-            width: 20px;
-            height: 20px;
-            margin-right: 10px;
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.625rem;
             border-radius: 50%;
         }
 
@@ -304,6 +306,12 @@
 
             button {
                 width: 100%;
+            }
+        }
+
+        @media (min-width: 601px) and (max-width: 1024px) {
+            .options {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
@@ -702,6 +710,8 @@
             questionTextElement.draggable = true;
             questionTextElement.style.opacity = '1';
             questionTextElement.style.cursor = 'grab';
+            questionTextElement.setAttribute('tabindex', '0');
+            questionTextElement.setAttribute('aria-grabbed', 'false');
 
             optionsContainer.innerHTML = '';
             const fixedOptionsOrder = [
@@ -719,6 +729,8 @@
                 const optionElement = document.createElement('div');
                 optionElement.classList.add('option');
                 optionElement.dataset.category = option.category; // Use category for identification
+                optionElement.setAttribute('tabindex', '0');
+                optionElement.setAttribute('aria-dropeffect', 'move');
 
                 const categoryIcon = document.createElement('span');
                 categoryIcon.classList.add('category-icon');
@@ -735,6 +747,7 @@
                 optionElement.addEventListener('dragenter', handleDragEnter);
                 optionElement.addEventListener('dragleave', handleDragLeave);
                 optionElement.addEventListener('drop', handleDrop);
+                optionElement.addEventListener('keydown', handleKeyboardDrop);
 
                 optionsContainer.appendChild(optionElement);
             });
@@ -742,10 +755,13 @@
         }
 
         // --- Drag and Drop Handlers ---
+        let isQuestionGrabbed = false; // Track if question is "grabbed" by keyboard
+
         function handleDragStart(event) {
             if (event.target === questionTextElement) {
                 event.dataTransfer.setData('text/plain', 'question'); // Indicate what's being dragged
                 questionTextElement.classList.add('dragging');
+                questionTextElement.setAttribute('aria-grabbed', 'true');
                 // Clear previous feedback on options when a new drag starts
                 const optionElements = optionsContainer.querySelectorAll('.option');
                 optionElements.forEach(opt => opt.classList.remove('correct', 'wrong'));
@@ -755,6 +771,43 @@
         function handleDragEnd(event) {
             if (event.target === questionTextElement) {
                 questionTextElement.classList.remove('dragging');
+                questionTextElement.setAttribute('aria-grabbed', 'false');
+            }
+        }
+
+        function handleKeyboardGrab(event) {
+            if (event.key === ' ' || event.key === 'Enter') { // Space or Enter to "grab"
+                event.preventDefault();
+                if (event.target === questionTextElement && questionTextElement.draggable) {
+                    isQuestionGrabbed = !isQuestionGrabbed;
+                    questionTextElement.classList.toggle('dragging', isQuestionGrabbed);
+                    questionTextElement.setAttribute('aria-grabbed', isQuestionGrabbed);
+                    if (isQuestionGrabbed) {
+                        // Announce to screen reader that item is grabbed
+                        // For a real app, you'd use an ARIA live region
+                        console.log("Question grabbed. Navigate to an option and press Space/Enter to drop.");
+                    } else {
+                        console.log("Question ungrabbed.");
+                    }
+                }
+            }
+        }
+
+        function handleKeyboardDrop(event) {
+            if ((event.key === ' ' || event.key === 'Enter') && isQuestionGrabbed) { // Space or Enter to "drop"
+                event.preventDefault();
+                const targetOption = event.target.closest('.option');
+                if (targetOption) {
+                    // Simulate a drop event
+                    handleDrop({
+                        preventDefault: () => {},
+                        target: targetOption,
+                        dataTransfer: { getData: () => 'question' }
+                    });
+                    isQuestionGrabbed = false; // Reset grabbed state
+                    questionTextElement.classList.remove('dragging');
+                    questionTextElement.setAttribute('aria-grabbed', 'false');
+                }
             }
         }
 
@@ -838,6 +891,7 @@
         // Add dragstart and dragend to the question text element itself
         questionTextElement.addEventListener('dragstart', handleDragStart);
         questionTextElement.addEventListener('dragend', handleDragEnd);
+        questionTextElement.addEventListener('keydown', handleKeyboardGrab);
 
 
         function showResults() {
